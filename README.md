@@ -12,10 +12,10 @@ Support queues are sorted by hand: urgent tickets wait behind feature requests, 
 ## What it does
 - Classifies into Billing, Account & Access, Bug / Outage, How-to, Feature Request, Shipping & Orders, with confidence and the signals found
 - Urgency P1 (1h SLA) to P4 (72h SLA) with a due timestamp
-- Duplicate detection against the current queue (token similarity)
+- Duplicate detection against tickets triaged in the current session (token similarity)
 - Angry-customer detection and escalation flag
 - Category-matched reply draft naming the SLA, escalation and linked tickets
-- Queue saved in browser local storage, CSV/JSON import and export
+- CSV/JSON import; tickets are not saved to device storage
 - Estimated 4.5 minutes saved per ticket vs manual triage (estimate, not a measured field result)
 
 ## Evaluation
