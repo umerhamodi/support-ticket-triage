@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support Ticket Triage Copilot — Tag, Prioritise, Draft</title>
+<meta name="description" content="Paste a support ticket. Get topic, urgency, SLA deadline, duplicate and escalation flags, and a ready to edit reply draft.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b5563'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='%23fff7e8' font-family='sans-serif' font-weight='700'>T</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Manrope,sans-serif;background:#fff7e8;color:#17323a}
+a{color:#0b5563}header{display:flex;justify-content:space-between;align-items:center;padding:20px 32px;max-width:1180px;margin:auto}
+.logo{font-weight:800;font-size:20px}.logo span{color:#e4572e}nav a{margin-left:20px;text-decoration:none;font-weight:600}
+main{max-width:1180px;margin:auto;padding:0 32px 64px}
+.hero{padding:48px 0 32px;max-width:820px}h1{font-size:56px;line-height:1.05;margin:12px 0;background:linear-gradient(90deg,#0b5563,#e4572e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:800;color:#e4572e}
+.sub{font-size:20px;line-height:1.5;color:#41606a}.btn{background:#0b5563;color:#fff;border:0;padding:14px 24px;border-radius:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{background:#083f49}.btn.alt{background:#e4572e}.btn.ghost{background:#fff;color:#0b5563;border:2px solid #0b5563}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:820px){.grid{grid-template-columns:1fr}h1{font-size:40px}}
+.card{background:#fff;border:1px solid #ecdcc0;border-radius:20px;padding:24px}
+label{font-weight:700;display:block;margin:14px 0 6px}textarea,input,select{width:100%;padding:12px;border:1px solid #cdbfa5;border-radius:12px;font-family:inherit;font-size:15px;background:#fffdf8}
+textarea{min-height:150px}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.pill{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:800;font-size:13px;margin:0 8px 8px 0}
+.p-cat{background:#dff2f0;color:#0b5563}.p1{background:#e4572e;color:#fff}.p2{background:#f2a03d;color:#3a2400}.p3{background:#ffe9b8}.p4{background:#e8e3d5}
+.flag{background:#fde3da;color:#8c2b12}.ok{background:#dff2f0;color:#0b5563}
+pre{white-space:pre-wrap;background:#fffdf8;border:1px solid #ecdcc0;border-radius:12px;padding:16px;font-family:inherit;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0}@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#0b5563;color:#fff7e8;border-radius:16px;padding:20px}.stat b{font-size:32px;display:block}
+.tagline{font-size:40px;font-weight:800;line-height:1.2;padding:64px 0;max-width:900px}.tagline span{opacity:.25;transition:opacity .4s}.tagline span.on{opacity:1}
+.queue-item{border-top:1px solid #ecdcc0;padding:12px 0;font-size:14px}details{background:#fff;border:1px solid #ecdcc0;border-radius:16px;padding:16px 20px;margin:12px 0}
+footer{padding:32px;text-align:center;color:#41606a}:focus-visible{outline:3px solid #e4572e;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="logo">Triage<span>Copilot</span></div><nav><a href="#tool">Tool</a><a href="#evaluation">Evaluation</a><a href="#faq">FAQ</a><a href="https://github.com/umerhamodi/support-ticket-triage">GitHub</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">For support teams drowning in tickets</div>
+<h1>Every ticket tagged, prioritised and drafted in seconds.</h1>
+<p class="sub">Paste a support ticket. The copilot assigns topic and team, sets urgency with an SLA deadline, flags duplicates and angry customers for escalation, and drafts a reply you edit and send.</p>
+<div class="row"><a href="#tool"><button class="btn">Triage a ticket</button></a><button class="btn ghost" id="sampleBtn">Load a sample ticket</button></div>
+<p class="sub" style="font-size:15px">Runs in your browser. Your tickets stay on this device unless you export them.</p></section>
+
+<div class="stats"><div class="stat"><b id="stCat">—</b>category accuracy, 20 labeled tickets</div>
+<div class="stat"><b id="stUrg">—</b>urgency accuracy, same set</div>
+<div class="stat"><b>4.5 min</b>estimated saved per ticket</div>
+<div class="stat"><b id="stQueue">0</b>tickets in your queue</div></div>
+
+<section id="tool" class="grid">
+<div class="card"><h2>New ticket</h2>
+<label for="name">Customer name (optional)</label><input id="name" placeholder="Ayesha">
+<label for="text">Ticket text</label><textarea id="text" placeholder="Paste the customer message here..."></textarea>
+<div class="row"><button class="btn alt" id="triageBtn">Triage ticket</button>
+<label class="btn ghost" style="margin:0">Import CSV/JSON<input type="file" id="importFile" accept=".csv,.json,.txt" hidden></label></div>
+<p id="err" style="color:#b3371a;font-weight:700"></p>
+<h3>Queue (saved on this device)</h3><div id="queue"></div>
+<div class="row"><button class="btn ghost" id="exportJson">Export JSON</button><button class="btn ghost" id="exportCsv">Export CSV</button><button class="btn ghost" id="clearBtn">Clear queue</button></div></div>
+
+<div class="card"><h2>Result</h2><div id="result"><p class="sub" style="font-size:16px">Triage a ticket to see topic, urgency, SLA, flags and the reply draft.</p></div></div>
+</section>
+
+<div class="tagline" id="tagline">Support teams should spend their time solving problems, not sorting them.</div>
+
+<section><h2>How it works</h2><div class="grid">
+<div class="card"><h3>1. Paste or import</h3><p>One ticket, or a CSV/JSON batch. Nothing leaves the browser in this hosted version; the repo includes a Python backend with the same engine for server deployment.</p></div>
+<div class="card"><h3>2. Tag, prioritise, flag</h3><p>Topic and owning team, P1 to P4 urgency with SLA hours and due time, duplicate detection against your queue, and escalation when a customer is angry or the issue is critical.</p></div>
+<div class="card"><h3>3. Edit and send</h3><p>A reply draft that matches the category, names the SLA, and mentions escalation or linked tickets when relevant. You stay in control of the final send.</p></div>
+<div class="card"><h3>Why it matters</h3><p>Manual triage is slow and inconsistent: urgent tickets wait behind feature requests, duplicates get answered twice, and angry customers escalate. Consistent first pass, human final word.</p></div>
+</div></section>
+
+<section id="evaluation"><h2>Evaluation</h2><div class="card" id="evalCard">Running the 20 labeled tickets...</div>
+<p>Labels are a small synthetic set shipped in the repo (<code>data/labeled-tickets.json</code>), so treat the numbers as a regression check, not a field benchmark. Re-run them any time with <code>node tests/test_engine.js</code>.</p></section>
+
+<section id="faq"><h2>FAQ</h2>
+<details><summary>Does it send replies automatically?</summary><p>No. It drafts; a human edits and sends. That is deliberate for billing, account and angry-customer tickets.</p></details>
+<details><summary>Where does my data go?</summary><p>In this hosted version, tickets are stored only in your browser local storage. Export or clear them any time. The backend in the repo runs the same logic on your own server.</p></details>
+<details><summary>How is urgency decided?</summary><p>Critical signals (outage, data loss, locked out) give P1 with a 1 hour SLA. Angry or blocked customers give P2, normal issues P3, feature requests P4. Signals found are shown with each result.</p></details>
+<details><summary>Can it connect to our helpdesk?</summary><p>The engine is a small pure module plus a stdlib Python API (<code>POST /api/triage</code>), so wiring it to Zendesk, Freshdesk or an n8n workflow is a thin adapter.</p></details>
+</section>
+<section style="text-align:center;padding:48px 0"><h2>Sort the queue before it sorts you.</h2><a href="#tool"><button class="btn alt">Triage a ticket</button></a></section>
+</main><footer>Support Ticket Triage Copilot · Built by Muhammad Umer Mubarik · <a href="https://github.com/umerhamodi/support-ticket-triage">Source on GitHub</a></footer>
+<script src="src/engine.js"></script>
+<script>
+var $=function(id){return document.getElementById(id)};
+var queue=[]; try{queue=JSON.parse(localStorage.getItem("triageQueue")||"[]")}catch(e){}
+function save(){localStorage.setItem("triageQueue",JSON.stringify(queue));renderQueue()}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function renderQueue(){$("stQueue").textContent=queue.length;
+ $("queue").innerHTML=queue.length?queue.slice().reverse().map(function(q){return '<div class="queue-item"><b>'+esc(q.id)+'</b> <span class="pill p-cat">'+esc(q.categoryLabel)+'</span><span class="pill '+q.urgency.toLowerCase()+'">'+q.urgency+'</span><br>'+esc(q.text.slice(0,140))+'</div>'}).join(""):"<p>No tickets yet.</p>"}
+function show(r,text){
+ var due=new Date(r.slaDue);
+ $("result").innerHTML='<span class="pill p-cat">'+esc(r.categoryLabel)+' → '+esc(r.team)+'</span>'+
+ '<span class="pill '+r.urgency.toLowerCase()+'">'+esc(r.urgencyLabel)+' · SLA '+r.slaHours+'h</span>'+
+ '<span class="pill ok">Confidence '+r.confidence+'%</span>'+
+ (r.angry?'<span class="pill flag">Angry customer</span>':"")+(r.escalate?'<span class="pill flag">Escalate</span>':"")+
+ (r.duplicate?'<span class="pill flag">Possible duplicate of '+esc(r.duplicate.id)+' ('+Math.round(r.duplicate.similarity*100)+'% similar)</span>':"")+
+ '<p><b>SLA due:</b> '+due.toLocaleString()+'<br><b>Signals:</b> '+esc([].concat(r.signals.critical,r.signals.high,r.signals.angry).join(", ")||"none")+
+ '<br><b>Estimated time saved:</b> '+r.timeSavedMinutes+' minutes vs manual triage</p>'+
+ '<h3>Reply draft</h3><pre id="draft">'+esc(r.reply)+'</pre><div class="row"><button class="btn" id="copyBtn">Copy draft</button></div>';
+ $("copyBtn").onclick=function(){navigator.clipboard.writeText(r.reply);this.textContent="Copied"};
+}
+function triageCurrent(){
+ var text=$("text").value.trim(); $("err").textContent="";
+ if(!text){$("err").textContent="Paste a ticket first.";return}
+ try{var r=TriageEngine.triage(text,{name:$("name").value.trim(),queue:queue});
+  var item={id:"T-"+(queue.length+1),text:text,category:r.category,categoryLabel:r.categoryLabel,urgency:r.urgency,slaHours:r.slaHours,escalate:r.escalate,angry:r.angry,duplicate:r.duplicate,reply:r.reply,at:new Date().toISOString()};
+  queue.push(item);save();show(r,text);
+ }catch(e){$("err").textContent=e.message}
+}
+$("triageBtn").onclick=triageCurrent;
+$("sampleBtn").onclick=function(){$("name").value="Ayesha";$("text").value="This is the third time I have been charged twice for my subscription and nobody replied. I am furious, refund the duplicate invoice charge immediately or I cancel everything.";triageCurrent()};
+$("clearBtn").onclick=function(){queue=[];save();$("result").innerHTML="<p>Queue cleared.</p>"};
+function download(name,content,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click()}
+$("exportJson").onclick=function(){download("triage-queue.json",JSON.stringify(queue,null,2),"application/json")};
+$("exportCsv").onclick=function(){var rows=[["id","category","urgency","slaHours","escalate","text"]].concat(queue.map(function(q){return[q.id,q.category,q.urgency,q.slaHours,q.escalate,'"'+q.text.replace(/"/g,'""')+'"']}));
+ download("triage-queue.csv",rows.map(function(r){return r.join(",")}).join("\n"),"text/csv")};
+$("importFile").onchange=function(ev){var f=ev.target.files[0];if(!f)return;f.text().then(function(t){
+ var texts=[];try{var j=JSON.parse(t);texts=(Array.isArray(j)?j:[j]).map(function(x){return x.text||x.subject||""})}catch(e){
+  texts=t.split(/\r?\n/).slice(1).map(function(l){return l.split(",").slice(1).join(",").replace(/^"|"$/g,"")}).filter(Boolean);
+  if(!texts.length)texts=[t];}
+ texts.filter(Boolean).forEach(function(text){var r=TriageEngine.triage(text,{queue:queue});
+  queue.push({id:"T-"+(queue.length+1),text:text,category:r.category,categoryLabel:r.categoryLabel,urgency:r.urgency,slaHours:r.slaHours,escalate:r.escalate,angry:r.angry,duplicate:r.duplicate,reply:r.reply,at:new Date().toISOString()})});
+ save();$("err").textContent="Imported "+texts.filter(Boolean).length+" ticket(s).";})};
+fetch("data/labeled-tickets.json").then(function(r){return r.json()}).then(function(data){
+ var ev=TriageEngine.evaluate(data);$("stCat").textContent=ev.categoryAccuracy+"%";$("stUrg").textContent=ev.urgencyAccuracy+"%";
+ $("evalCard").innerHTML="<p><b>"+ev.n+" labeled tickets</b> · category accuracy <b>"+ev.categoryAccuracy+"%</b> · urgency accuracy <b>"+ev.urgencyAccuracy+"%</b></p>"+
+ Object.keys(ev.perCategory).map(function(k){var p=ev.perCategory[k];return "<p>"+esc(k)+": "+p.correct+"/"+p.total+"</p>"}).join("");
+}).catch(function(){$("evalCard").textContent="Evaluation data could not load here; run node tests/test_engine.js in the repo."});
+renderQueue();
+var words=$("tagline").textContent.split(" ");$("tagline").innerHTML=words.map(function(w){return "<span>"+esc(w)+"</span>"}).join(" ");
+new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){var spans=$("tagline").querySelectorAll("span");spans.forEach(function(s,i){setTimeout(function(){s.classList.add("on")},i*90)})}})},{threshold:.4}).observe($("tagline"));
+</script></body></html>

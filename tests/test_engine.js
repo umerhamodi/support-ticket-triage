@@ -1,0 +1,15 @@
+const assert=require("assert");const e=require("../src/engine.js");const data=require("../data/labeled-tickets.json");
+let r=e.triage("I was charged twice, refund my subscription invoice");
+assert.strictEqual(r.category,"billing");assert.strictEqual(r.urgency,"P2");assert.ok(r.reply.includes("refund"));
+r=e.triage("App is down for everyone, entire team blocked, production down");
+assert.strictEqual(r.urgency,"P1");assert.strictEqual(r.slaHours,1);assert.ok(r.escalate);
+r=e.triage("Feature request please add dark mode, no rush");
+assert.strictEqual(r.category,"feature");assert.strictEqual(r.urgency,"P4");
+r=e.triage("This is unacceptable and ridiculous, third time, I am furious");
+assert.ok(r.angry);assert.ok(r.escalate);
+let dup=e.findDuplicate("charged twice for subscription refund invoice please",[{id:"T-1",text:"charged twice for subscription refund invoice"}]);
+assert.ok(dup&&dup.id==="T-1");
+assert.strictEqual(e.findDuplicate("how do i export csv reports",[{id:"T-2",text:"parcel arrived damaged"}]),null);
+assert.throws(()=>e.triage("  "),/empty/);
+let ev=e.evaluate(data);assert.strictEqual(ev.n,20);assert.ok(ev.categoryAccuracy>=90,ev.categoryAccuracy);assert.ok(ev.urgencyAccuracy>=85,ev.urgencyAccuracy);
+console.log("JS tests passed",ev);
