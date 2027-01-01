@@ -49,7 +49,7 @@ footer{padding:32px;text-align:center;color:#41606a}:focus-visible{outline:3px s
 <p id="err" style="color:#b3371a;font-weight:700"></p>
 </div>
 
-<div class="card"><h2>Result</h2><div id="result"><p class="sub" style="font-size:16px">Triage a ticket to see topic, urgency, SLA, flags and the reply draft.</p></div></div>
+<div class="card"><h2>Reply draft</h2><div id="result"><p class="sub" style="font-size:16px">Triage a ticket to get a reply draft you can edit and send.</p></div></div>
 </section>
 
 <div class="tagline" id="tagline">Support teams should spend their time solving problems, not sorting them.</div>
@@ -67,7 +67,7 @@ footer{padding:32px;text-align:center;color:#41606a}:focus-visible{outline:3px s
 <section id="faq"><h2>FAQ</h2>
 <details><summary>Does it send replies automatically?</summary><p>No. It drafts; a human edits and sends. That is deliberate for billing, account and angry-customer tickets.</p></details>
 <details><summary>Where does my data go?</summary><p>In this hosted version, tickets are processed in your browser and are not saved to device storage; refreshing the page clears the session. The backend in the repo runs the same logic on your own server.</p></details>
-<details><summary>How is urgency decided?</summary><p>Critical signals (outage, data loss, locked out) give P1 with a 1 hour SLA. Angry or blocked customers give P2, normal issues P3, feature requests P4. Signals found are shown with each result.</p></details>
+<details><summary>How is urgency decided?</summary><p>Critical signals (outage, data loss, locked out) give P1 with a 1 hour SLA. Angry or blocked customers give P2, normal issues P3, feature requests P4.</p></details>
 <details><summary>Can it connect to our helpdesk?</summary><p>The engine is a small pure module plus a stdlib Python API (<code>POST /api/triage</code>), so wiring it to Zendesk, Freshdesk or an n8n workflow is a thin adapter.</p></details>
 </section>
 <section style="text-align:center;padding:48px 0"><h2>Sort the queue before it sorts you.</h2><a href="#tool"><button class="btn alt">Triage a ticket</button></a></section>
@@ -78,15 +78,7 @@ var $=function(id){return document.getElementById(id)};
 var queue=[];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function show(r,text){
- var due=new Date(r.slaDue);
- $("result").innerHTML='<span class="pill p-cat">'+esc(r.categoryLabel)+' → '+esc(r.team)+'</span>'+
- '<span class="pill '+r.urgency.toLowerCase()+'">'+esc(r.urgencyLabel)+' · SLA '+r.slaHours+'h</span>'+
- '<span class="pill ok">Confidence '+r.confidence+'%</span>'+
- (r.angry?'<span class="pill flag">Angry customer</span>':"")+(r.escalate?'<span class="pill flag">Escalate</span>':"")+
- (r.duplicate?'<span class="pill flag">Possible duplicate of '+esc(r.duplicate.id)+' ('+Math.round(r.duplicate.similarity*100)+'% similar)</span>':"")+
- '<p><b>SLA due:</b> '+due.toLocaleString()+'<br><b>Signals:</b> '+esc([].concat(r.signals.critical,r.signals.high,r.signals.angry).join(", ")||"none")+
- '<br><b>Estimated time saved:</b> '+r.timeSavedMinutes+' minutes vs manual triage</p>'+
- '<h3>Reply draft</h3><pre id="draft">'+esc(r.reply)+'</pre><div class="row"><button class="btn" id="copyBtn">Copy draft</button></div>';
+ $("result").innerHTML='<pre id="draft">'+esc(r.reply)+'</pre><div class="row"><button class="btn" id="copyBtn">Copy draft</button></div>';
  $("copyBtn").onclick=function(){navigator.clipboard.writeText(r.reply);this.textContent="Copied"};
 }
 function triageCurrent(){
